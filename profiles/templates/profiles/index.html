@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Profile Photo Upload → S3</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+form { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+input[type="file"] { padding: 0.5rem; }
+button { padding: 0.5rem 1rem; background: #0073bb; color: white; border: none; border-radius: 4px; cursor: pointer; }
+button:hover { background: #005a8d; }
+ul { list-style: none; padding: 0; }
+li { border: 1px solid #ddd; padding: 1rem; margin-bottom: 0.75rem; border-radius: 6px; }
+img { max-width: 200px; max-height: 200px; display: block; margin-top: 0.5rem; }
+.msg { background: #d4edda; color: #155724; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; }
+.err { background: #f8d7da; color: #721c24; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<h1>Upload Profile Photo → S3</h1>
+
+{% if messages %}
+  {% for m in messages %}
+    <div class="{{ m.tags }}">{{ m }}</div>
+  {% endfor %}
+{% endif %}
+
+<form method="post" action="{% url 'upload' %}" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.display_name.label_tag }} {{ form.display_name }}
+  {{ form.photo.label_tag }} {{ form.photo }}
+  <button type="submit">Upload to S3</button>
+</form>
+
+<h2>Uploads</h2>
+<ul>
+{% for p in profiles %}
+  <li>
+    <strong>{{ p.obj.display_name }}</strong><br>
+    Key: {{ p.obj.photo_key }}<br>
+    Size: {{ p.obj.photo_bytes }} bytes<br>
+    {% if p.expired %}<span style="color:red">Presigned URL unavailable</span>{% endif %}
+    {% if p.url %}<img src="{{ p.url }}" alt="profile" style="max-height:200px;">{% endif %}
+  </li>
+{% empty %}
+  <li>No uploads yet.</li>
+{% endfor %}
+</ul>
+</body>
+</html>
